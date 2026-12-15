@@ -1,46 +1,51 @@
-// Geometria do prédio: mapeamento de slots, colunas e retângulos. Puro e testável.
-import { BUILDING_H, COL_W, coreCols, CORRIDOR_H, CORRIDOR_Y, NORTH_Y, ROOM_H, SOUTH_Y, TILE } from '../constants';
+// Geometria da Torre dos Vingadores: mapeamento vertical de andares (0 = Térreo .. 5 = Cobertura).
+import { BUILDING_H, COL_W, CORRIDOR_H, FLOOR_H, ROOM_H, TILE, TOWER_COLS, TOWER_FLOORS } from '../constants';
 import type { TileRect } from './types';
 
 export type Side = 'north' | 'south';
 
-/** Coluna do prédio (0 = núcleo A) ocupada por um slot de sala de projeto. */
-export function slotColumn(slot: number): number {
-  return coreCols() + Math.floor(Math.max(0, slot) / 2);
+/** Converte o índice do andar (0 = Térreo, 5 = Cobertura) para o topo em tiles (Y cresce para baixo). */
+export function floorTopY(floorIndex: number): number {
+  const clamped = Math.max(0, Math.min(TOWER_FLOORS - 1, floorIndex));
+  return (TOWER_FLOORS - 1 - clamped) * FLOOR_H;
 }
 
-/** Slot par = norte do corredor; ímpar = sul. */
-export function slotSide(slot: number): Side {
-  return Math.max(0, slot) % 2 === 0 ? 'north' : 'south';
+/** Todas as salas de especialidade dos Vingadores ficam na Coluna 1 (à direita do elevador). */
+export function slotColumn(_slot: number): number {
+  return 1;
 }
 
-/** Retângulo (tiles) de uma sala em uma coluna/lado. */
-export function cellRect(col: number, side: Side): TileRect {
-  return { x: col * COL_W, y: side === 'north' ? NORTH_Y : SOUTH_Y, w: COL_W, h: ROOM_H };
+/** Todas as salas abrem para o hall frontal do seu respectivo andar. */
+export function slotSide(_slot: number): Side {
+  return 'north';
+}
+
+/** Retângulo (tiles) da sala no andar correspondente ao slot. */
+export function cellRect(_col: number, _side: Side, floorIndex = 0): TileRect {
+  return { x: COL_W, y: floorTopY(floorIndex), w: COL_W, h: ROOM_H };
 }
 
 export function slotRect(slot: number): TileRect {
-  return cellRect(slotColumn(slot), slotSide(slot));
+  return cellRect(1, 'north', slot);
 }
 
-/** Slot correspondente a uma coluna/lado de projeto (inverso de slotColumn/slotSide). */
-export function slotAt(col: number, side: Side): number {
-  return (col - coreCols()) * 2 + (side === 'north' ? 0 : 1);
+/** Retorna o andar (slot) correspondente a uma coordenada Y em tiles. */
+export function slotAt(_col: number, _side: Side, ty = 0): number {
+  const fromTop = Math.floor(Math.max(0, ty) / FLOOR_H);
+  return Math.max(0, Math.min(TOWER_FLOORS - 1, TOWER_FLOORS - 1 - fromTop));
 }
 
-/** Total de colunas do prédio para um conjunto de slots em uso (mínimo: 1 coluna de projeto). */
-export function columnsFor(slots: Iterable<number>): number {
-  let maxCol = 0;
-  for (const s of slots) maxCol = Math.max(maxCol, Math.floor(Math.max(0, s) / 2));
-  return coreCols() + maxCol + 1;
+/** A Torre tem largura fixa de 2 colunas (Elevador + Sala do Andar). */
+export function columnsFor(_slots: Iterable<number>): number {
+  return TOWER_COLS;
 }
 
-export function corridorRect(cols: number): TileRect {
-  return { x: 0, y: CORRIDOR_Y, w: cols * COL_W, h: CORRIDOR_H };
+export function corridorRect(_cols: number, floorIndex = 0): TileRect {
+  return { x: 0, y: floorTopY(floorIndex) + ROOM_H, w: TOWER_COLS * COL_W, h: CORRIDOR_H };
 }
 
-export function buildingRect(cols: number): TileRect {
-  return { x: 0, y: 0, w: cols * COL_W, h: BUILDING_H };
+export function buildingRect(_cols: number): TileRect {
+  return { x: 0, y: 0, w: TOWER_COLS * COL_W, h: BUILDING_H };
 }
 
 export function rectPx(r: TileRect): { x: number; y: number; w: number; h: number } {
