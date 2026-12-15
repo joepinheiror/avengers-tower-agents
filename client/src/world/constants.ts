@@ -4,15 +4,22 @@ import type { CoreLayout } from './api';
 
 export { TILE };
 
-/** Largura de uma coluna do prédio (uma sala ao norte + uma ao sul). */
+/** Largura de uma coluna da Torre (Coluna 0 = Hall/Elevador, Coluna 1 = Sala do Andar). */
 export const COL_W = 16;
+/** Número fixo de colunas da Torre dos Vingadores. */
+export const TOWER_COLS = 2;
+/** Total de andares da Torre (0 = Térreo Lounge .. 5 = Cobertura Stark). */
+export const TOWER_FLOORS = 6;
+
 /** Altura de uma sala: 2 linhas de face da parede norte + 9 de piso + 1 de parede sul. */
 export const ROOM_H = 12;
-/** Altura do corredor que corta o prédio de leste a oeste. */
-export const CORRIDOR_H = 5;
+/** Altura do hall/corredor frontal de cada andar. */
+export const CORRIDOR_H = 3;
+/** Altura total de cada andar (sala + hall). */
+export const FLOOR_H = ROOM_H + CORRIDOR_H;
+
 let coreLayout: CoreLayout = 'full';
 
-/** Escolhido no boot, antes de montar o prédio (trocar recarrega a página: as salas mudam de coluna). */
 export function setCoreLayout(layout: CoreLayout): void {
   coreLayout = layout;
 }
@@ -21,25 +28,26 @@ export function getCoreLayout(): CoreLayout {
   return coreLayout;
 }
 
-/** Colunas do núcleo: duas no completo e individual, e uma no compacto. */
+/** Coluna 0 é reservada para o núcleo vertical (elevadores/escadas de cada andar). */
 export function coreCols(): number {
-  return coreLayout === 'compact' ? 1 : 2;
+  return 1;
 }
 
 export const NORTH_Y = 0;
 export const CORRIDOR_Y = ROOM_H;
 export const SOUTH_Y = ROOM_H + CORRIDOR_H;
-export const BUILDING_H = ROOM_H * 2 + CORRIDOR_H;
+/** Altura total do prédio: 6 andares empilhados (90 tiles). */
+export const BUILDING_H = TOWER_FLOORS * FLOOR_H;
 
 /** Primeira coluna (local) da porta de 2 tiles das salas. */
 export const DOOR_X = 7;
 export const DOOR_W = 2;
 
-/** Margens de área externa ao redor do prédio (tiles). */
-export const EXT_WEST = 20;
-export const EXT_EAST = 20;
-export const EXT_NORTH = 16;
-export const EXT_SOUTH = 24;
+/** Margens de área externa ao redor da Torre (tiles). */
+export const EXT_WEST = 16;
+export const EXT_EAST = 16;
+export const EXT_NORTH = 14;
+export const EXT_SOUTH = 16;
 
 /** Velocidades em px de mundo por segundo. */
 export const WALK_SPEED = 3.2 * TILE;
@@ -57,7 +65,5 @@ export const ZOOM_MAX = 6;
 export const BUILD_MS = 2600;
 export const DISMANTLE_MS = 2200;
 export const DISMANTLE_DELAY_MS = 1500;
-/** Uma vaga livre antes da última sala espera isto antes de a sala mais distante se mudar para lá. */
 export const COMPACT_DELAY_MS = 1200;
-/** Debounce para agentes que somem do snapshot. */
 export const MISSING_DEBOUNCE_MS = 3000;
